@@ -15,7 +15,7 @@
 
 
 #if LONG_CS
-#define ITERS 1000      // fewer iterations, each one holds the lock ~100us, Claude's suggestion //
+#define ITERS 1000      // fewer iterations, each one holds the lock ~100us
 #else
 #define ITERS 1000000
 #endif

@@ -32,6 +32,7 @@ void *producer(void *arg){
 		pthread_mutex_unlock(&buffer_mutex);
 		sem_post(&full_slots);
 	}
+	return NULL;
 }
 
 void *consumer(void *arg){
@@ -47,6 +48,7 @@ void *consumer(void *arg){
 		pthread_mutex_unlock(&buffer_mutex);
 		sem_post(&empty_slots);
 	}
+	return NULL;
 }
 
 
@@ -77,6 +79,9 @@ int main(){
 
 	printf("done: %d items produced and consumed.\n", P * K);
 	
+	sem_destroy(&empty_slots);
+	sem_destroy(&full_slots);
+	pthread_mutex_destroy(&buffer_mutex);
 
 	return 0;
 }

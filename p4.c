@@ -23,6 +23,7 @@ void *printer(void *arg){
 		printf("%c %d\n", str.letter, i);
 		sem_post(str.next);
 	}	
+	return NULL;
 }
 
 int main(){
@@ -47,5 +48,9 @@ int main(){
 	pthread_join(threadB, NULL);
 	pthread_join(threadC, NULL);
 
+	sem_destroy(&semA);
+	sem_destroy(&semB);
+	sem_destroy(&semC);
+	
 	return 0;
 }
