@@ -20,17 +20,32 @@ void *worker(void *arg) {
 int main(void){
 
 	pthread_t threads[N];
-	pthread_spin_init(&spin, PTHREAD_PROCESS_PRIVATE);
+	if (pthread_spin_init(&spin, PTHREAD_PROCESS_PRIVATE) != 0){
+		fprintf(stderr, "pthread_spin_init failed\n");
+		return 1;
+	}
 
-	for (int i = 0; i < N; i++)
-		pthread_create(&threads[i], NULL, worker, NULL);
+	for (int i = 0; i < N; i++){
+		if (pthread_create(&threads[i], NULL, worker, NULL) != 0){
+			fprintf(stderr, "pthread_create failed\n");
+			return 1;
+		}
+	}
 
-	for(int i = 0; i < N; i++) 
-		pthread_join(threads[i], NULL);
-
+	for(int i = 0; i < N; i++) {
+    		if (pthread_join(threads[i], NULL) != 0) {
+        		fprintf(stderr, "pthread_join failed\n");
+        		return 1;
+    		}
+	}
+	
 	printf("Expected: %lld\n", (long long)N * M);
 	printf("Actual:   %lld\n", counter);
-	pthread_spin_destroy(&spin);
+	
+	if (pthread_spin_destroy(&spin) != 0){
+	   	fprintf(stderr, "pthread_spin_destroy failed\n");
+    		return 1;
+	}
 
 
 	return 0;

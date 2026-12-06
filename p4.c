@@ -28,29 +28,29 @@ void *printer(void *arg){
 
 int main(){
 
+        pthread_t threadA;
+        pthread_t threadB;
+        pthread_t threadC;
 
-	pthread_t threadA;
-	pthread_t threadB;
-	pthread_t threadC;
-	sem_init(&semA, 0, 1);
-	sem_init(&semB, 0, 0);
-	sem_init(&semC, 0, 0);
+        if (sem_init(&semA, 0, 1) != 0) { perror("sem_init semA"); return 1; }
+        if (sem_init(&semB, 0, 0) != 0) { perror("sem_init semB"); return 1; }
+        if (sem_init(&semC, 0, 0) != 0) { perror("sem_init semC"); return 1; }
 
-	thread_arg a = {'A', &semA, &semB};
-	thread_arg b = {'B', &semB, &semC};
-	thread_arg c = {'C', &semC, &semA};
+        thread_arg a = {'A', &semA, &semB};
+        thread_arg b = {'B', &semB, &semC};
+        thread_arg c = {'C', &semC, &semA};
 
-	pthread_create(&threadA, NULL, printer, &a);
-	pthread_create(&threadB, NULL, printer, &b);
-	pthread_create(&threadC, NULL, printer, &c);
+        if (pthread_create(&threadA, NULL, printer, &a) != 0) { fprintf(stderr, "pthread_create A failed\n"); return 1; }
+        if (pthread_create(&threadB, NULL, printer, &b) != 0) { fprintf(stderr, "pthread_create B failed\n"); return 1; }
+        if (pthread_create(&threadC, NULL, printer, &c) != 0) { fprintf(stderr, "pthread_create C failed\n"); return 1; }
 
-	pthread_join(threadA, NULL);
-	pthread_join(threadB, NULL);
-	pthread_join(threadC, NULL);
+        if (pthread_join(threadA, NULL) != 0) { fprintf(stderr, "pthread_join A failed\n"); return 1; }
+        if (pthread_join(threadB, NULL) != 0) { fprintf(stderr, "pthread_join B failed\n"); return 1; }
+        if (pthread_join(threadC, NULL) != 0) { fprintf(stderr, "pthread_join C failed\n"); return 1; }
 
-	sem_destroy(&semA);
-	sem_destroy(&semB);
-	sem_destroy(&semC);
-	
-	return 0;
+        if (sem_destroy(&semA) != 0) { perror("sem_destroy semA"); return 1; }
+        if (sem_destroy(&semB) != 0) { perror("sem_destroy semB"); return 1; }
+        if (sem_destroy(&semC) != 0) { perror("sem_destroy semC"); return 1; }
+
+        return 0;
 }

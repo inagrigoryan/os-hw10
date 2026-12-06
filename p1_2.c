@@ -19,18 +19,30 @@ void *worker(void *arg){
 int main(void){
 
 	pthread_t threads[N];
-	pthread_mutex_init(&mutex, NULL);
+	if(pthread_mutex_init(&mutex, NULL) != 0){
+		fprintf(stderr, "pthread_mutex_init failed\n");
+		return 1;
+	}
 
-	for(int i = 0; i < N; i++)
-		pthread_create(&threads[i], NULL, worker, NULL);
-
-	for (int i = 0; i < N; i++)
-		pthread_join(threads[i], NULL);
-
+	for(int i = 0; i < N; i++){
+		if(pthread_create(&threads[i], NULL, worker, NULL) != 0){
+			fprintf(stderr, "pthread_create failed\n");
+			return 1;
+		}
+	}
+	for (int i = 0; i < N; i++){
+		if(pthread_join(threads[i], NULL) != 0){
+			fprintf(stderr, "pthread_join failed\n");
+			return 1;
+		}
+	}
 	printf("Expected: %lld\n", (long long) N*M);
 	printf("Actual: %lld\n", counter);
 
-	pthread_mutex_destroy(&mutex);
+	if (pthread_mutex_destroy(&mutex) != 0){
+		fprintf(stderr, "pthread_mutex_destroy failed\n");
+		return 1;
+	}
 
 	return 0;
 }

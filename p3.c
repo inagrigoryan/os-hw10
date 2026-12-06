@@ -53,36 +53,49 @@ void *consumer(void *arg){
 
 
 int main(){
-	pthread_t prod[P], cons[C];
-    	int pid[P], cid[C];
+        pthread_t prod[P], cons[C];
+        int pid[P], cid[C];
 
-	sem_init(&empty_slots, 0, BUFFER_SIZE);
-	sem_init(&full_slots, 0, 0);
-	pthread_mutex_init(&buffer_mutex, NULL);
+        if (sem_init(&empty_slots, 0, BUFFER_SIZE) != 0) { perror("sem_init empty_slots"); return 1; }
+        if (sem_init(&full_slots, 0, 0) != 0) { perror("sem_init full_slots"); return 1; }
+        if (pthread_mutex_init(&buffer_mutex, NULL) != 0) { fprintf(stderr, "pthread_mutex_init failed\n"); return 1; }
 
-	for (int i = 0; i < P; i++){
-		pid[i] = i+1;
-		pthread_create(&prod[i], NULL, producer, &pid[i]);
-	}
+        for (int i = 0; i < P; i++){
+                pid[i] = i+1;
+                if (pthread_create(&prod[i], NULL, producer, &pid[i]) != 0) {
+                        fprintf(stderr, "pthread_create (producer) failed\n");
+                        return 1;
+                }
+        }
 
-	for (int i = 0; i < C; i++){
-		cid[i] = i+1;
-		pthread_create(&cons[i], NULL, consumer, &cid[i]);
-	}
+        for (int i = 0; i < C; i++){
+                cid[i] = i+1;
+                if (pthread_create(&cons[i], NULL, consumer, &cid[i]) != 0) {
+                        fprintf(stderr, "pthread_create (consumer) failed\n");
+                        return 1;
+                }
+        }
 
-	for (int i = 0; i < P; i++){
-		pthread_join(prod[i], NULL);
-	}
+        for (int i = 0; i < P; i++){
+                if (pthread_join(prod[i], NULL) != 0) {
+                        fprintf(stderr, "pthread_join (producer) failed\n");
+                        return 1;
+                }
+        }
 
-	for (int i = 0; i < C; i++)
-		pthread_join(cons[i], NULL);
+        for (int i = 0; i < C; i++){
+                if (pthread_join(cons[i], NULL) != 0) {
+                        fprintf(stderr, "pthread_join (consumer) failed\n");
+                        return 1;
+                }
+        }
 
-	printf("done: %d items produced and consumed.\n", P * K);
-	
-	sem_destroy(&empty_slots);
-	sem_destroy(&full_slots);
-	pthread_mutex_destroy(&buffer_mutex);
+        printf("done: %d items produced and consumed.\n", P * K);
 
-	return 0;
+        if (sem_destroy(&empty_slots) != 0) { perror("sem_destroy empty_slots"); return 1; }
+        if (sem_destroy(&full_slots) != 0) { perror("sem_destroy full_slots"); return 1; }
+        if (pthread_mutex_destroy(&buffer_mutex) != 0) { fprintf(stderr, "pthread_mutex_destroy failed\n"); return 1; }
+
+        return 0;
 }
 

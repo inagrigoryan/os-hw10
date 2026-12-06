@@ -64,26 +64,55 @@ int main(){
 	pthread_t d[DEPOSITORS], w[WITHDRAWERS];
 	
 #if USE_SPIN
-	pthread_spin_init(&lock, PTHREAD_PROCESS_PRIVATE);
+	if (pthread_spin_init(&lock, PTHREAD_PROCESS_PRIVATE) != 0) {
+                fprintf(stderr, "pthread_spin_init failed\n");
+                return 1;
+        }
 #else
-	pthread_mutex_init(&lock, NULL);
+	if (pthread_mutex_init(&lock, NULL) != 0) {
+                fprintf(stderr, "pthread_mutex_init failed\n");
+                return 1;
+        }
 #endif
 
-	for (int i = 0; i < DEPOSITORS; i++)
-		pthread_create(&d[i], NULL, deposit, NULL);
-	for (int i = 0; i < WITHDRAWERS; i++)
-		pthread_create(&w[i], NULL, withdraw, NULL);
 
-	for (int i = 0; i < DEPOSITORS; i++)
-        	pthread_join(d[i], NULL);
-	for (int i = 0; i < WITHDRAWERS; i++)
-        	pthread_join(w[i], NULL);
+        for (int i = 0; i < DEPOSITORS; i++) {
+                if (pthread_create(&d[i], NULL, deposit, NULL) != 0) {
+                        fprintf(stderr, "pthread_create (deposit) failed\n");
+                        return 1;
+                }
+        }
+        for (int i = 0; i < WITHDRAWERS; i++) {
+                if (pthread_create(&w[i], NULL, withdraw, NULL) != 0) {
+                        fprintf(stderr, "pthread_create (withdraw) failed\n");
+                        return 1;
+                }
+        }
 
+        for (int i = 0; i < DEPOSITORS; i++) {
+                if (pthread_join(d[i], NULL) != 0) {
+                        fprintf(stderr, "pthread_join (deposit) failed\n");
+                        return 1;
+                }
+        }
+        for (int i = 0; i < WITHDRAWERS; i++) {
+                if (pthread_join(w[i], NULL) != 0) {
+                        fprintf(stderr, "pthread_join (withdraw) failed\n");
+                        return 1;
+                }
+        }
+			
 	printf("final balance: %lld\n", balance);
 #if USE_SPIN
-	pthread_spin_destroy(&lock);
+        if (pthread_spin_destroy(&lock) != 0) {
+                fprintf(stderr, "pthread_spin_destroy failed\n");
+                return 1;
+        }
 #else
-	pthread_mutex_destroy(&lock);
+        if (pthread_mutex_destroy(&lock) != 0) {
+                fprintf(stderr, "pthread_mutex_destroy failed\n");
+                return 1;
+        }
 #endif
     return 0;
 }
